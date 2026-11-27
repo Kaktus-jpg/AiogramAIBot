@@ -47,7 +47,7 @@ async def chat_image_response(message: Message, state: FSMContext):
             image_gen_ai_model = "bytedance-seed/seedream-5-0-flash"
 
             logger.debug(
-                f"Запрос от {message.from_user.username} (ID: {message.from_user.id}): {message.caption}. Модель: {image_gen_ai_model}"
+                f"Запрос от {message.from_user.username} (ID: {message.from_user.id}): {message.caption}; Модель: {image_gen_ai_model}"
             )
             await state.set_state(Image.wait)
             async with ChatActionSender(
@@ -69,15 +69,16 @@ async def chat_image_response(message: Message, state: FSMContext):
                     file=f"{file_name}.jpeg",
                     model=image_gen_ai_model,
                 )
+                os.remove(f"{file_name}.jpeg")
                 await calculate(
                     response["usage"],
                     image_gen_ai_model,
                     user,
                 )
-
-                await message.answer_photo(photo=response["image"])
-                await state.set_state(Image.text)
-                os.remove(f"{file_name}.jpeg")
+                try:
+                    await message.answer_photo(photo=response["image"])
+                finally:
+                    await state.set_state(Image.text)
         else:
             await message.answer(
                 "Ошибка: к фото обязательно должен быть приложен текст"
@@ -94,7 +95,7 @@ async def chat_response(message: Message, state: FSMContext):
             image_gen_ai_model = "recraft/recraft-v4.1-flash"
 
             logger.debug(
-                f"Запрос от {message.from_user.username} (ID: {message.from_user.id}): {message.caption}. Модель: {image_gen_ai_model}"
+                f"Запрос от {message.from_user.username} (ID: {message.from_user.id}): {message.text}; Модель: {image_gen_ai_model}"
             )
             await state.set_state(Image.wait)
             async with ChatActionSender(

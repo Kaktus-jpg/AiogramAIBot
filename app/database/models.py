@@ -48,6 +48,6 @@ class Order(Base):
     order: Mapped[str] = mapped_column(String(100))
 
 
-async def async_main():
+async def create_tables():
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)

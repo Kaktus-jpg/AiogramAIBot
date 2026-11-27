@@ -10,9 +10,6 @@ logger = get_logger(__name__)
 
 
 async def image_download(message: Message):
-    logger.info(
-        f"Запрос к фотографии от {message.from_user.username} (ID: {message.from_user.id}): {message.caption}"
-    )
     file = await message.bot.get_file(message.photo[-1].file_id)
     file_path = file.file_path
     file_name = uuid.uuid4()

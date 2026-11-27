@@ -42,7 +42,7 @@ async def chat_response_vision(message: Message, state: FSMContext):
     if Decimal(user.balance) > 0:
         vision_ai_model = "deepseek/deepseek-v4.1-flash"
         logger.debug(
-            f"Запрос от {message.from_user.username} (ID: {message.from_user.id}): {message.caption}. Модель: {vision_ai_model}"
+            f"Запрос от {message.from_user.username} (ID: {message.from_user.id}): {message.caption}; Модель: {vision_ai_model}"
         )
         await state.set_state(Chat.wait)
         async with ChatActionSender(
@@ -57,6 +57,7 @@ async def chat_response_vision(message: Message, state: FSMContext):
             response = await gen_vision(
                 message.caption, f"{file_name}.jpeg", vision_ai_model
             )
+            os.remove(f"{file_name}.jpeg")
             await calculate(
                 response["usage"],
                 vision_ai_model,
@@ -68,7 +69,6 @@ async def chat_response_vision(message: Message, state: FSMContext):
                 )
             finally:
                 await state.set_state(Chat.text)
-                os.remove(f"{file_name}.jpeg")
     else:
         await message.answer("Недостаточно средств на балансе")
     ###
@@ -84,7 +84,7 @@ async def chat_response(message: Message, state: FSMContext):
         if message.text:
             text_ai_model = "inclusionai/ling-3.1-flash"
             logger.debug(
-                f"Запрос от {message.from_user.username} (ID: {message.from_user.id}): {message.text}. Модель: {text_ai_model}"
+                f"Запрос от {message.from_user.username} (ID: {message.from_user.id}): {message.text}; Модель: {text_ai_model}"
             )
             await state.set_state(Chat.wait)
             async with ChatActionSender(

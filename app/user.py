@@ -1,5 +1,3 @@
-import logging
-
 from aiogram import F, Router
 from aiogram.enums.chat_action import ChatAction
 from aiogram.filters import CommandStart
@@ -11,12 +9,6 @@ from app.database import set_user
 from app.states import Chat, Image
 
 user = Router()
-
-# Создаём логгер, используя имя модуля или __name__
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(name)s - %(message)s"
-)
-logger = logging.getLogger(__name__)
 
 
 @user.message(F.text.lower() == "отмена")

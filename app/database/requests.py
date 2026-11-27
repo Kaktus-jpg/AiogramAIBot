@@ -40,7 +40,7 @@ async def get_users(session):
 async def calculate(session, tokens_sum, model_name, user):
     model = await session.scalar(select(AiModel).where(AiModel.name == model_name))
     spends = Decimal(Decimal(model.price) * Decimal(tokens_sum))
-    logger.info(f"Было затрачено: {spends}")
+    logger.debug(f"Было затрачено: {spends}")
 
     new_balance = Decimal(Decimal(user.balance) - spends)
 
